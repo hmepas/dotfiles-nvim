@@ -6,7 +6,6 @@ return {
     config = function()
       local lint = require 'lint'
       lint.linters_by_ft = {
-        markdown = { 'markdownlint' },
         python = { 'ruff' },
         javascript = { 'eslint_d' },
         typescript = { 'eslint_d' },
@@ -83,9 +82,15 @@ return {
             return
           end
 
-          -- Skip eslint_d entirely if there is no eslint config near the file
           local ft = vim.bo.filetype
+          if ft == 'markdown' then
+            if vim.b.markdown_checks_enabled then
+              lint.try_lint('markdownlint')
+            end
+            return
+          end
 
+          -- Skip eslint_d entirely if there is no eslint config near the file
           local buffer_path = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ':p:h')
           if (ft == 'javascript' or ft == 'typescript') and not has_eslint_config(buffer_path) then
             return

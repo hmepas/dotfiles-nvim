@@ -790,6 +790,13 @@ require('lazy').setup({
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+      -- Markdown starts Codebook on demand via <leader>tl.
+      vim.lsp.config('codebook', {
+        filetypes = vim.tbl_filter(function(ft)
+          return ft ~= 'markdown'
+        end, vim.lsp.config.codebook.filetypes),
+      })
+
       -- only for automatic enabling of installed servers
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
